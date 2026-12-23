@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#5f4dee" />
+    <title>오답온 - 자격증 오답노트</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" data-view="dashboard" aria-label="오답온 홈">
+          <span class="brand-mark">O</span>
+          <span>오답온</span>
+        </a>
+
+        <nav class="main-nav" aria-label="주 메뉴">
+          <button class="nav-item active" data-view="dashboard">
+            <span class="nav-icon">⌂</span><span>홈</span>
+          </button>
+          <button class="nav-item" data-view="notes">
+            <span class="nav-icon">▤</span><span>오답노트</span>
+            <span class="nav-count" id="notes-count">0</span>
+          </button>
+          <button class="nav-item" data-view="review">
+            <span class="nav-icon">↻</span><span>복습하기</span>
+            <span class="nav-count accent" id="due-count">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="streak-card">
+            <div class="streak-icon">⚡</div>
+            <div>
+              <strong id="streak-days">0일 연속</strong>
+              <span>오늘도 한 걸음!</span>
+            </div>
+          </div>
+          <button class="profile" type="button">
+            <span class="avatar">학</span>
+            <span><strong>학습자</strong><small>자격증 합격 도전 중</small></span>
+            <span>•••</span>
+          </button>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <button class="mobile-menu" id="mobile-menu" aria-label="메뉴 열기">☰</button>
+          <div>
+            <p class="eyebrow" id="today-label"></p>
+            <h1 id="page-title">오늘의 학습</h1>
+          </div>
+          <button class="primary-button" id="add-note-button">
+            <span>＋</span> 오답 등록
+          </button>
+        </header>
+
+        <section class="view active" id="dashboard-view">
+          <div class="hero-card">
+            <div class="hero-copy">
+              <span class="hero-badge">오늘의 복습</span>
+              <h2>틀린 문제를<br />내 것으로 만들어요</h2>
+              <p>기억이 흐려지기 전에 복습하면<br />합격에 더 가까워질 수 있어요.</p>
+              <button class="hero-button" data-view="review">
+                복습 시작하기 <span>→</span>
+              </button>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+              <div class="orbit orbit-one"></div>
+              <div class="orbit orbit-two"></div>
+              <div class="hero-card-mini">
+                <span>오늘의 목표</span>
+                <strong id="hero-due">0문제</strong>
+                <div class="progress"><i id="hero-progress"></i></div>
+                <small id="hero-progress-label">복습 대기 중</small>
+              </div>
+              <div class="float-badge badge-one">✓</div>
+              <div class="float-badge badge-two">＋</div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon purple">▤</div>
+              <div><span>전체 오답</span><strong id="total-stat">0</strong><small>누적 등록 문제</small></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon orange">↻</div>
+              <div><span>오늘 복습</span><strong id="due-stat">0</strong><small>지금 복습할 문제</small></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon green">✓</div>
+              <div><span>정답률</span><strong id="accuracy-stat">0%</strong><small>복습 정답 비율</small></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon blue">◆</div>
+              <div><span>학습 일수</span><strong id="study-stat">0일</strong><small>연속 학습 기록</small></div>
+            </article>
+          </div>
+
+          <div class="section-heading">
+            <div><h2>최근 오답</h2><p>최근에 등록한 문제를 확인하세요</p></div>
+            <button class="text-button" data-view="notes">전체 보기 →</button>
+          </div>
+          <div class="recent-grid" id="recent-grid"></div>
+        </section>
+
+        <section class="view" id="notes-view">
+          <div class="notes-toolbar">
+            <label class="search-box">
+              <span>⌕</span>
+              <input id="search-input" type="search" placeholder="문제, 과목, 메모 검색" />
+            </label>
+            <select id="subject-filter" aria-label="과목 필터">
+              <option value="">전체 과목</option>
+            </select>
+            <select id="status-filter" aria-label="복습 상태 필터">
+              <option value="">전체 상태</option>
+              <option value="due">복습 필요</option>
+              <option value="mastered">완료</option>
+            </select>
+          </div>
+          <div class="notes-summary">
+            <span id="notes-result-count">0개의 오답</span>
+            <button class="text-button" id="sort-button">최근 등록순 ⌄</button>
+          </div>
+          <div class="notes-grid" id="notes-grid"></div>
+          <div class="empty-state" id="notes-empty" hidden>
+            <div>＋</div><h3>아직 등록된 오답이 없어요</h3>
+            <p>틀린 문제를 등록하고 복습을 시작해보세요.</p>
+            <button class="primary-button" id="empty-add-button">오답 등록하기</button>
+          </div>
+        </section>
+
+        <section class="view" id="review-view">
+          <div class="review-layout">
+            <div class="review-main">
+              <div class="review-progress-row">
+                <span id="review-position">복습 준비</span>
+                <div class="review-progress"><i id="review-progress-bar"></i></div>
+                <span id="review-progress-label">0 / 0</span>
+              </div>
+              <article class="flashcard" id="flashcard">
+                <div class="flashcard-top">
+                  <span class="subject-pill" id="review-subject">과목</span>
+                  <span class="difficulty" id="review-difficulty">보통</span>
+                </div>
+                <div class="question-area">
+                  <p id="review-exam"></p>
+                  <h2 id="review-question">복습할 문제를 선택하세요</h2>
+                </div>
+                <div class="answer-area" id="answer-area" hidden>
+                  <span>정답 및 해설</span>
+                  <strong id="review-answer"></strong>
+                  <p id="review-note"></p>
+                </div>
+                <button class="reveal-button" id="reveal-button">정답 확인하기</button>
+              </article>
+              <div class="grade-buttons" id="grade-buttons" hidden>
+                <button data-grade="again"><strong>다시</strong><span>1일 후</span></button>
+                <button data-grade="hard"><strong>어려움</strong><span>2일 후</span></button>
+                <button data-grade="good"><strong>알맞음</strong><span>4일 후</span></button>
+                <button data-grade="easy"><strong>쉬움</strong><span>7일 후</span></button>
+              </div>
+            </div>
+
+            <aside class="review-side">
+              <h3>오늘의 복습</h3>
+              <div class="review-stat">
+                <span>남은 문제</span><strong id="review-left">0</strong>
+              </div>
+              <div class="review-stat">
+                <span>완료한 문제</span><strong id="review-completed">0</strong>
+              </div>
+              <div class="review-stat">
+                <span>정답률</span><strong id="review-accuracy">0%</strong>
+              </div>
+              <div class="tip-card">
+                <span>💡</span>
+                <p><strong>복습 팁</strong>정답을 보기 전에 먼저 스스로 답을 떠올려보세요.</p>
+              </div>
+            </aside>
+          </div>
+          <div class="review-empty" id="review-empty" hidden>
+            <div class="empty-check">✓</div>
+            <h2>오늘의 복습을 모두 끝냈어요!</h2>
+            <p>새 오답을 등록하거나 내일 다시 복습해보세요.</p>
+            <button class="primary-button" data-view="dashboard">홈으로 돌아가기</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="note-modal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header">
+          <div><p class="eyebrow">오답 등록</p><h2 id="modal-title">틀린 문제 기록하기</h2></div>
+          <button class="icon-button" id="modal-close" aria-label="닫기">×</button>
+        </div>
+        <form id="note-form">
+          <input type="hidden" id="note-id" />
+          <div class="form-row">
+            <label>자격증 / 시험명<input id="exam-input" required placeholder="예: 정보처리기사" /></label>
+            <label>과목<input id="subject-input" required placeholder="예: 데이터베이스" /></label>
+          </div>
+          <label>문제 내용<textarea id="question-input" required rows="3" placeholder="틀린 문제를 입력하세요"></textarea></label>
+          <div class="form-row">
+            <label>정답<input id="answer-input" required placeholder="예: ② 또는 SELECT" /></label>
+            <label>난이도<select id="difficulty-input"><option>쉬움</option><option selected>보통</option><option>어려움</option></select></label>
+          </div>
+          <label>오답 이유 / 메모<textarea id="note-input" rows="3" placeholder="왜 틀렸는지, 기억할 핵심 내용을 적어보세요"></textarea></label>
+          <div class="modal-actions">
+            <button type="button" class="secondary-button" id="modal-cancel">취소</button>
+            <button type="submit" class="primary-button">저장하기</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
